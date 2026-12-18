@@ -51,7 +51,6 @@ def _download(url, destination, expected, workers):
     cancelled = threading.Event()
     origin = [None, 0.0]
     progress = {}
-    errors = {}
 
     def piece(i):
         return cache / f"{i:04}.chunk"
@@ -85,7 +84,7 @@ def _download(url, destination, expected, workers):
             headers={
                 "Range": f"bytes={start}-{end}",
                 "Accept-Encoding": "identity",
-                "User-Agent": "Ollama-Local-Setup/3.8.1",
+                "User-Agent": "Ollama-Local-Setup/3.9.0",
             },
         )
         res = urllib.request.urlopen(req, timeout=25)
@@ -132,7 +131,7 @@ def _download(url, destination, expected, workers):
                 return
             except (OSError, ValueError, http.client.HTTPException) as exc:
                 key = str(getattr(exc, "code", type(exc).__name__))
-                errors[key] = errors.get(key, 0) + 1
+
                 if key in ("403", "401", "618"):
                     with lock:
                         origin[0] = None
@@ -143,7 +142,7 @@ def _download(url, destination, expected, workers):
     started = time.monotonic()
     initial = sum(progress.values())
     print(
-        f"已保留 {initial / 1048576:.1f} MiB，{workers} 路分段下载。中断后重新运行可继续。",
+        f"已保留 {initial / 1048576:.1f} MiB，中断后重新运行可继续。",
         flush=True,
     )
     last = started
@@ -161,9 +160,9 @@ def _download(url, destination, expected, workers):
                 current = sum(progress.values())
                 rate = (current - prev) / max(now - last, 0.01)
                 avg = (current - initial) / max(now - started, 0.01)
-                eta = f"{(TOTAL - current) / avg / 60:.1f} min" if avg else "..."
+                eta = f"{(TOTAL - current) / avg / 60:.1f} 分钟" if avg else "..."
                 print(
-                    f"{current / TOTAL * 100:5.1f}%  {current / 1048576:.1f}/{TOTAL / 1048576:.1f} MiB  {rate / 1048576:.2f} MiB/s  ETA {eta}  retries {dict(errors)}",
+                    f"下载 Ollama {current / TOTAL * 100:.1f}%　{rate / 1048576:.1f} MB/s　预计剩余 {eta}",
                     flush=True,
                 )
                 last, prev = now, current

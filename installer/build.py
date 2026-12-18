@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-BASENAME = "Xuexitong-3.8.1-win-x64"
+BASENAME = "Xuexitong-3.9.0-win-x64"
 EXE = DIST / (BASENAME + "-Setup.exe")
 ZIP = DIST / (BASENAME + "-Portable.zip")
 # Never walk the source directory: local browser profiles and answers may be present.
@@ -62,6 +62,9 @@ def build():
         [
             str(csc),
             "/nologo",
+            "/target:winexe",
+            "/r:System.Windows.Forms.dll",
+            "/r:System.Drawing.dll",
             "/optimize+",
             "/platform:x64",
             "/codepage:65001",
@@ -71,6 +74,7 @@ def build():
             "/resource:" + ZIP.name + ",payload",
             "/out:" + EXE.name,
             "..\\installer\\Setup.cs",
+            "..\\installer\\Window.cs",
         ],
         cwd=DIST,
         check=True,

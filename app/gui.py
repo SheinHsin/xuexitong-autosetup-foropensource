@@ -137,7 +137,7 @@ class Panel:
         label(heading, "学习通   /   本地连播", 15, "white", True).pack(
             side="left", padx=22, pady=17
         )
-        label(heading, "WINDOWS    3.8.1", 9, "#a2d8d0", True).pack(side="right", padx=22)
+        label(heading, "WINDOWS    3.9.0", 9, "#a2d8d0", True).pack(side="right", padx=22)
         self.main = tk.Frame(root, bg=BG)
         self.main.pack(padx=20, pady=17, fill="x")
         self.name = label(self.main, "", 11, SUB, True, wraplength=self.wrap)
@@ -348,9 +348,18 @@ class Panel:
             text=text, fg="#ac5019" if k in ("paused", "error", "question") else ACC
         )
         self.title.configure(
-            text=(s.get("lesson") or ("请在专用浏览器中操作" if run else "本机运行，无需连接 Dot"))[
-                :55
-            ]
+            text=(
+                s.get("lesson")
+                or (
+                    "请在专用浏览器中操作"
+                    if run
+                    else (
+                        "已配置模型　" + self.settings["model"]
+                        if self.settings["model"]
+                        else "手动作答模式"
+                    )
+                )
+            )[:55]
         )
         hint = s.get("message", "点击开始后，在学习通页面登录并打开课程。")
         if k == "catalog":

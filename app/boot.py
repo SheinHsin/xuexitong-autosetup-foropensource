@@ -11,7 +11,7 @@ if __name__ == "__main__":
         sys.exit("Python 3.10+ with Tk is required.")
     if not importlib.util.find_spec("playwright"):
         sys.exit(3)
-    if sys.argv[1:] not in (["start"], ["settings"], ["check"]):
+    if sys.argv[1:] not in (["start"], ["settings"], ["idle"], ["check"]):
         sys.exit(1)
     if sys.argv[1] == "check":
         from gui import DEFAULT, worker_args
